@@ -1,0 +1,504 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.2) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(50deg, red, blue );
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #88ccff;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .interface-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .conversation-window {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: #00ffff #1a1a2e;
+        }
+
+        .conversation-window::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .conversation-window::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 3px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #0074e4, #0052a2);
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-message {
+            background: linear-gradient(135deg, red, green);
+            margin-right: auto;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .voice-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .voice-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .voice-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #00ffff, #0080ff);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .voice-btn.listening {
+            animation: pulse-ring 1.5s infinite;
+            background: linear-gradient(135deg, #ff4444, #ff0000);
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #88ccff;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff00;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .capabilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .capability-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .capability-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .capability-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: red;
+        }
+
+        .visualization {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .hud-display {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            margin-top: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hud-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .hud-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(100deg, transparent, red, transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #88ccff;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="logo">Interview Chat-BOT</h1>
+            <p class="subtitle"> Intelligent System</p>
+        </div>
+
+        <div class="main-content">
+            <div class="interface-panel">
+                <h2>Conversation Interface</h2>
+                <div class="conversation-window" id="conversation">
+                    <div class="message ai-message">
+                        Good day. I am JP , your personal AI assistant. How may I be of service?
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <input type="text" class="voice-input" id="voiceInput" placeholder="Speak or type your command..." disabled>
+                    <button class="voice-btn" id="voiceBtn" title="Start voice recognition">
+                        🎤
+                    </button>
+                </div>
+
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>System Online - Ready for commands</span>
+                </div>
+            </div>
+
+            <div class="interface-panel">
+                <h2>System Capabilities</h2>
+             <div class="capabilities">
+             <div class="capability-card">
+             <div class="capability-icon">🗣️</div>
+                        <h3>Voice Recognition</h3>
+                        <p>Advanced speech-to-text processing</p>
+                    </div>
+                    <div class="capability-card">
+                        <div class="capability-icon">🤖</div>
+                        <h3>AI Processing</h3>
+                        <p>Natural language understanding</p>
+                    </div>
+                    <div class="capability-card">
+                        <div class="capability-icon">⚡</div>
+                        <h3>Quick Response</h3>
+                        <p>Instant command execution</p>
+                    </div>
+                    <div class="capability-card">
+                        <div class="capability-icon">🔒</div>
+                        <h3>Secure</h3>
+                        <p>Encrypted communication</p>
+                </div>
+                </div>
+
+                <div class="visualization">
+                    <h3>System Visualization</h3>
+                    <div class="hud-display">
+                        <div class="hud-content">
+                            <div class="hud-text">SYSTEM STATUS: NOMINAL</div>
+                            <div class="hud-text">PROCESSOR: 98% EFFICIENT</div>
+                            <div class="hud-text">MEMORY: 64GB ACTIVE</div>
+                            <div class="scan-line"></div>
+        </div>
+        </div>
+        </div>
+        </div>
+        </div>
+
+        <div class="footer">
+            <p>J.A.R.V.I.S. AI Assistant Prototype | Built with Web Speech API</p>
+            <p>Devlope by purv jadav | JP devloppers</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            const voiceInput = document.getElementById('voiceInput');
+            const conversation = document.getElementById('conversation');
+            
+            let recognition = null;
+            let isListening = false;
+
+            // Check if browser supports Web Speech API
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                voiceInput.placeholder = "Click microphone to speak or type here...";
+                voiceInput.disabled = false;
+
+                recognition.onstart = function() {
+                    isListening = true;
+                    voiceBtn.classList.add('listening');
+                    voiceInput.placeholder = "Listening... Speak now";
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    voiceInput.value = transcript;
+                    processCommand(transcript);
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    addMessage("I encountered an error processing your speech. Please try again.", 'ai');
+                };
+
+                recognition.onend = function() {
+                    isListening = false;
+                    voiceBtn.classList.remove('listening');
+                    voiceInput.placeholder = "Click microphone to speak or type here...";
+                };
+
+                voiceBtn.addEventListener('click', function() {
+                    if (isListening) {
+                        recognition.stop();
+                    } else {
+                        try {
+                            recognition.start();
+                        } catch (error) {
+                            console.error('Recognition start error:', error);
+                            addMessage("Unable to start voice recognition. Please check your microphone permissions.", 'ai');
+                        }
+                    }
+                });
+
+                voiceInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        processCommand(voiceInput.value);
+                        voiceInput.value = '';
+                    }
+                });
+            } else {
+                voiceInput.placeholder = "Voice recognition not supported in this browser";
+                voiceInput.disabled = true;
+                addMessage("Voice recognition is not supported in your browser. You can still type commands.", 'ai');
+            }
+
+            function processCommand(command) {
+                if (!command.trim()) return;
+
+                addMessage(command, 'user');
+                
+                // Simulate AI processing delay
+                setTimeout(() => {
+                    const response = generateResponse(command.toLowerCase());
+                    addMessage(response, 'ai');
+                    speakResponse(response);
+                }, 2000);
+            }
+
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}-message`;
+                messageDiv.textContent = text;
+                conversation.appendChild(messageDiv);
+                conversation.scrollTop = conversation.scrollHeight;
+            }
+
+            function generateResponse(command) {
+                const responses = {
+                    'hey': "Hello! How can I assist you today?",
+					'helo': "Hello! How can I assist you today?",
+					'hi': "kem cho , tame bau divas pachi aavya   ?",
+					'tu kem che': "hu maja ma chu , tame kaho hu shu madad kari shaku",
+					
+					
+					'hello': "Hello! How can I assist you today?",
+                    'what can you do': "I can help with various tasks including answering questions, setting reminders, providing information, and more. What would you like me to do?",
+                    'time': `The current time is ${new Date().toLocaleTimeString()}.`,
+                    'date': `Today is ${new Date().toLocaleDateString()}.`,
+                    
+					
+					'weather': "I'm currently unable to access real-time weather data. You might want to check your preferred weather service.",
+                    'thank you': "You're welcome! Is there anything else I can help you with?",
+                    'who are You': "I'M AI  , Your personal AI Assistant",
+                    'how are you': "I’m doing great, thanks for asking! How about you?",
+                    'goodbye': "Take care and see you next time."
+                };
+
+                for (const [key, response] of Object.entries(responses)) {
+                    if (command.includes(key)) {
+                        return response;
+                    }
+                }
+
+                return "I understand you said: '" + command + "'. I'm still learning and may not have a specific response for that yet. How else can I help you?";
+            }
+
+            function speakResponse(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1.2;
+                    speechSynthesis.speak(utterance);
+                }
+            }
+
+            // Add welcome message with slight delay
+            setTimeout(() => {
+                speakResponse("hu  JP tamaro personal AI TOOL,  I am online and ready to assist you.");
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
+
